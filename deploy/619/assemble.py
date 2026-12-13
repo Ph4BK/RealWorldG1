@@ -1,0 +1,100 @@
+"""Materialize the isolated 619 source profile locally. Never contact a robot."""
+import argparse
+import hashlib
+import json
+from pathlib import Path, PurePosixPath
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+PROFILE = 'near_ground_goalclear'
+MAP = 'maps/619_go2base_goalclear_20261210'
+
+
+def relative(name):
+    path = PurePosixPath(name)
+    if (not path.parts or path.is_absolute() or '..' in path.parts
+            or '\\' in name or ':' in name or str(path) != name):
+        raise ValueError(f'Unsafe input path: {name}')
+    return path
+
+
+def checked(source, digest, mode='lf'):
+    data = source.read_bytes()
+    if mode == 'lf':
+        data = data.replace(b'\r\n', b'\n')
+    elif mode != 'raw':
+        raise ValueError(f'Unknown digest mode: {mode}')
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError(f'SHA-256 mismatch: {source}')
+    return data
+
+
+def inputs():
+    """Only take reviewed files. Do not copy caches, logs or arbitrary local tools."""
+    pins = json.loads((HERE/'sources.json').read_text(encoding='utf-8'))
+    cli = {relative(k): checked(HERE/'g1_cli_r3'/relative(k), v)
+           for k, v in pins['cli'].items()}
+    cfg = json.loads(cli[PurePosixPath('g1_619_config.json')])
+    profile = cfg['profiles'][PROFILE]
+    if cfg['default_stack'] != PROFILE or profile['map_dir'] != cfg['repo']+'/'+MAP:
+        raise ValueError('Unexpected default profile or map')
+    files = {}
+
+    def add(name, source, digest, mode='lf'):
+        target = relative(name)
+        if target in files:
+            raise ValueError(f'Duplicate path: {target}')
+        files[target] = checked(source, digest, mode)
+
+    for name, spec in profile['expected_files'].items():
+        area, key = name.split(':', 1)
+        path = relative(key)
+        dest = {'repo': key, 'map': MAP+'/'+key}[area]
+        source = HERE/'overrides'/relative(dest)
+        if dest == 'tests/test_near_ground_filter.py':
+            source = HERE/'checks/case_near_ground_filter.py'
+        elif not source.is_file():
+            source = (REPO if area == 'repo' else REPO/'maps/619_go2base')/path
+        add(dest, source, spec['sha256'], spec['mode'])
+
+    inventory = {str(f) for f in files if f.parts[0] == 'tools' and f.suffix == '.py'}
+    if len(files) != 56 or inventory != set(profile['inventory_names']):
+        raise ValueError('Incomplete 619 profile')
+    for key, digest in pins['support'].items():
+        source = HERE/'overrides'/relative(key)
+        add(key, source if source.is_file() else REPO/relative(key), digest)
+    for key, digest in pins['checks'].items():
+        add('tests/test_'+key[5:], HERE/'checks'/relative(key), digest)
+    for key, digest in pins['baselines'].items():
+        add('tests/baselines/619_pre_lateral/'+key, HERE/'checks/baselines'/relative(key), digest)
+    for key, digest in pins['cli_checks'].items():
+        cli[relative('test_'+key[5:])] = checked(HERE/'checks/cli'/relative(key), digest)
+    return {'RealWorldG1': files, 'g1_cli_r3': cli}
+
+
+def assemble(destination):
+    parts = inputs()
+    destination.mkdir(parents=True, exist_ok=False)
+    for folder, files in parts.items():
+        for key, data in files.items():
+            output = destination/folder/key
+            output.parent.mkdir(exist_ok=True, parents=True)
+            with output.open('xb') as stream:
+                stream.write(data)
+            if output.suffix == '.sh':
+                output.chmod(0o755)
+            if output.read_bytes() != data:
+                raise IOError(f'Write verification failed: {output}')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', type=Path, help='New directory only. Default: temporary verification.')
+    args = parser.parse_args()
+    if args.output is None:
+        with tempfile.TemporaryDirectory() as tmp:
+            assemble(Path(tmp)/'snapshot')
+    else:
+        assemble(args.output)
+    print(f'{PROFILE}: 56/56 field fingerprints verified, offline only')

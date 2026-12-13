@@ -1,0 +1,855 @@
+{
+  "schema": 3,
+  "docker": [
+    "sudo",
+    "-n",
+    "docker"
+  ],
+  "fastlio_container": "g1-fastlio-humble",
+  "nav_container": "g1-posnav-humble",
+  "repo": "/workspace/RealWorldG1",
+  "action_frame": "d3_619_slam_world_x_forward_y_left_z_up_m",
+  "default_stack": "near_ground_goalclear",
+  "profiles": {
+    "stock": {
+      "map_dir": "/workspace/maps/619_go2base",
+      "config_file": "/workspace/maps/619_go2base/runtime_live_bev.yaml",
+      "expected_files": {
+        "map:bev_config.json": {
+          "sha256": "eb6393bdd03526e157538c0d68cfde83d30c8485bbbc2ca52cce97cff387374b",
+          "mode": "raw"
+        },
+        "map:bev_occupancy.npz": {
+          "sha256": "bc56e8d1e48fd363101723d10c5e392d22b40f65c8729fe88b11a0c8bf37effd",
+          "mode": "raw"
+        },
+        "map:map.pcd": {
+          "sha256": "bdfb87e5b5eefbdcc824c4ec099791bb86a79c01a4c1127c066622e9033f6f33",
+          "mode": "raw"
+        },
+        "map:metadata.yaml": {
+          "sha256": "8b3044c1df75fce3abd73f36486c74a943cc2bc5d346b9910c126ca2a9268f92",
+          "mode": "lf"
+        },
+        "map:no_go.npz": {
+          "sha256": "02d30ff92d8ee5e43023313dd0e7289d2d89fd742d03395fcfcac6618e647358",
+          "mode": "raw"
+        },
+        "map:runtime_live_bev.yaml": {
+          "sha256": "1e8e0fe9289f29ebb772e63998be2e6014e3e7607e6a914b88734b9ef89310f5",
+          "mode": "lf"
+        },
+        "repo:posnav/deploy/env.sh": {
+          "sha256": "9ef47fee5bdab4626673fcdbc6eb7f6c36b5a3729df1f217c85a41bfc0e48105",
+          "mode": "lf"
+        },
+        "repo:tools/analyze_static_fastlio.py": {
+          "sha256": "a0082f8234074e280040226d38408835c15107b7b343d851ee2b3bd958b5c043",
+          "mode": "lf"
+        },
+        "repo:tools/audit_lidar_imu_bag.py": {
+          "sha256": "6e632e66bc57d58769dbf6f52697db09be9da66ed5756f38e1cab53da24a5b03",
+          "mode": "lf"
+        },
+        "repo:tools/build_g1_619_map.py": {
+          "sha256": "161f638b0d93ea0fc657f64aa12d9fbfa27e6519bc9662316df2685ff1a21f7a",
+          "mode": "lf"
+        },
+        "repo:tools/build_live_bev.sh": {
+          "sha256": "f4951439d9eaa64165ca844fb5ee32d46dc15b510df7567fbd7e0e457899d8e5",
+          "mode": "lf"
+        },
+        "repo:tools/build_static_bev.py": {
+          "sha256": "6104a353e11e4db07cd3775f9737d6d740cd47fe1ee99f0b5a9e6aa60eeb0043",
+          "mode": "lf"
+        },
+        "repo:tools/calibrate_g1_motion.py": {
+          "sha256": "c4af2ca9db4c0a17c9343ba883d5762adc5775900fc1b02f89405995171b8382",
+          "mode": "lf"
+        },
+        "repo:tools/compare_fastlio_realtime.py": {
+          "sha256": "bbb08aac8e735be3734dbcf7c88d5b2e4fcd49c0596854ece1d53bcd3648d669",
+          "mode": "lf"
+        },
+        "repo:tools/experiment_recorder.py": {
+          "sha256": "b732027c86d76d435701cbc21d431c117edee8af111489b6b6c9b7d758a1c8b6",
+          "mode": "lf"
+        },
+        "repo:tools/extract_bag_clouds.py": {
+          "sha256": "82ad8645cb0b445d5d8beba5d73c28d31d47663f5bcb5ca4d4253c53e286b3cc",
+          "mode": "lf"
+        },
+        "repo:tools/freeze_reference_map.py": {
+          "sha256": "bfb6aa7ec0aaada57ffc67dcc80e7229303a0c00c5712aac6ee2d144cd2aad6f",
+          "mode": "lf"
+        },
+        "repo:tools/g1_action_server.py": {
+          "sha256": "a8e298776b039072937638d7973a0bb57e8c93b209be2b57c26996a9a3c4dcde",
+          "mode": "lf"
+        },
+        "repo:tools/g1_control_pose.py": {
+          "sha256": "eaea95b5dd508964f81dfd92b6ee297c3752ab638206da2be9dc018e805a98d4",
+          "mode": "lf"
+        },
+        "repo:tools/g1_final_approach.py": {
+          "sha256": "2c4e3f3ee32dd619e05b524988a4b9ec961ad9be35158fe5f6d3008761d4adac",
+          "mode": "lf"
+        },
+        "repo:tools/g1_live_desktop.py": {
+          "sha256": "fb8d34d18e3847c6bb65a4b10b30c9793a8326909e3378870f5a277c24ab37bf",
+          "mode": "lf"
+        },
+        "repo:tools/g1_motion_policy.py": {
+          "sha256": "05de2ba7a1b9b303ce9c8c5726ed4bbff1a1e99b1ffc5c6cbb22a2a546506da0",
+          "mode": "lf"
+        },
+        "repo:tools/g1_navigation_core.py": {
+          "sha256": "c37ca478318952fa2fdd0f85d26cbbd4f4de449e8762047d31c74fc16b42bc07",
+          "mode": "lf"
+        },
+        "repo:tools/g1_navigation_node.py": {
+          "sha256": "7564fd8635a31a1a17881061c0bf34908a21fd1790ae00803e75472fbb8189bd",
+          "mode": "lf"
+        },
+        "repo:tools/g1_navigation_options.py": {
+          "sha256": "cc92a139c4bde5f2d04f111a1af030b9b5a2d5f3a043475a651750f732c6cc40",
+          "mode": "lf"
+        },
+        "repo:tools/g1_observation_filter.py": {
+          "sha256": "89f4164622b0f827724135a00e50a219e9504a6970b63f83b7600025c40b8648",
+          "mode": "lf"
+        },
+        "repo:tools/g1_pose_init.py": {
+          "sha256": "bb0d07b4c1a2f42ed86642e260395822df0eb812d4ed9842c0c599d692791323",
+          "mode": "lf"
+        },
+        "repo:tools/g1_walk_guard.py": {
+          "sha256": "278331137e2b225e714a75e17210e195882edc64d6c8286e5d100ddf4df42e26",
+          "mode": "lf"
+        },
+        "repo:tools/live_bev_core.py": {
+          "sha256": "34cbde30adb069d696b44dbdb2e03ebb8711ad2d34af71ff429c9da5755ab72e",
+          "mode": "lf"
+        },
+        "repo:tools/live_bev_node.py": {
+          "sha256": "0cfa094d6bf9f89094bb660ce77365bf3e5215ab05e99fd01aeef0f06530e6e3",
+          "mode": "lf"
+        },
+        "repo:tools/package_g1_posnav.py": {
+          "sha256": "c77ee47d5a420ae3a5720666ec7dcf68274e3592af91e50045449529865ffc2a",
+          "mode": "lf"
+        },
+        "repo:tools/plot_accumulated_xy.py": {
+          "sha256": "3ddf680f1f910c52362c2dba7f9e1eeb624663db8c60ac9c54d826c6d7659d7d",
+          "mode": "lf"
+        },
+        "repo:tools/plot_fastlio_bev.py": {
+          "sha256": "e50f1504d4fd6f740ec0f534a9218bd9c497a582b834d8b046c1a4e4a3cad0a3",
+          "mode": "lf"
+        },
+        "repo:tools/plot_localization_bev.py": {
+          "sha256": "e91acb65ad35d050642a3095d9fb5323662b73a1193a71d5bd43977b8427ffff",
+          "mode": "lf"
+        },
+        "repo:tools/posnav_fmm/__init__.py": {
+          "sha256": "2d3d6f1756d46a546a8c0940c8999ac1e9b22d4a6494d18997d2ba32bb34a975",
+          "mode": "lf"
+        },
+        "repo:tools/posnav_fmm/errors.py": {
+          "sha256": "488b3b7d1d811b5b5d7f09f36611c8b8a69cc93c6d5dac3fcfbf626d54fcde3b",
+          "mode": "lf"
+        },
+        "repo:tools/posnav_fmm/fmm_planner.py": {
+          "sha256": "02fea72f2322b76dd5011b1227d3a4e5a232cd4cbcd64ec0bc46bf4e4f06b4e1",
+          "mode": "lf"
+        },
+        "repo:tools/posnav_fmm/planner.py": {
+          "sha256": "ca39be4c3e2ddae2829615a3aa4a22e97cb19e87d2849922df65e99ff52cdb77",
+          "mode": "lf"
+        },
+        "repo:tools/posnav_fmm/visibility.py": {
+          "sha256": "1b2173411e0bab1d099483780a1b31bda3e0c3e33e07de9b55d8b27aa21bc51b",
+          "mode": "lf"
+        },
+        "repo:tools/record_g1_lidar_imu.sh": {
+          "sha256": "1efa814588f54cdb2059d51d666e49ce8ae5dc694ab6d2c7790ecd27a6b0a744",
+          "mode": "lf"
+        },
+        "repo:tools/replay_fastlio_bag.py": {
+          "sha256": "6a9b69804be49a3ff828183490ab4bbd04e7a751dca3e421481a5b17c2b78ade",
+          "mode": "lf"
+        },
+        "repo:tools/retry_incomplete_fastlio_grid.py": {
+          "sha256": "e3999292b72ca5f7416da2843bd0d0496c5ab204285693921139c766470606df",
+          "mode": "lf"
+        },
+        "repo:tools/run_619_navigation.sh": {
+          "sha256": "51e159078d52bfed699b13cfb85dad3130320413c449550f7ee944c3103cbfe8",
+          "mode": "lf"
+        },
+        "repo:tools/run_fastlio_grid.py": {
+          "sha256": "830504602b8a912a203263c44e1a482af2c0b93e8922481bb9bc98ba3fbb6390",
+          "mode": "lf"
+        },
+        "repo:tools/run_g1_live_bev.sh": {
+          "sha256": "5d2f2ead6b3f4a6d37ebb3a09dd2306cbb3baaf6d16d044ceb0efe128cf1923e",
+          "mode": "lf"
+        },
+        "repo:tools/run_g1_motion.sh": {
+          "sha256": "1c9c89426127288287e4808fe3ef10d5e2671f2ec4bb3438f421cb8e9769c9ad",
+          "mode": "lf"
+        },
+        "repo:tools/run_g1_motion_test.sh": {
+          "sha256": "23b3d95f4e82ddb1e80f37f3875126f08a09de85fb2d501cafc1952ca3fc428b",
+          "mode": "lf"
+        },
+        "repo:tools/run_live_bev.sh": {
+          "sha256": "f22437ee2e875cf0247126f6b9565fba5918a04d966c64d437e155af2eeeb5dd",
+          "mode": "lf"
+        },
+        "repo:tools/run_pose_init.sh": {
+          "sha256": "919f12b3d88612f395fd987af83c5caa9c2f5278b6cfcdd363ae9354c149ad54",
+          "mode": "lf"
+        },
+        "repo:tools/stg_error_recorder.py": {
+          "sha256": "34227d81ca65d9efdf73cf811fd90cf6e35edbd62bdac12d04755298a183ebd3",
+          "mode": "lf"
+        },
+        "repo:tools/summarize_fastlio_grid.py": {
+          "sha256": "bfd529f542810be00cb56f2b8a770cc3bcd1e041636d0e488cbc8ef2cbae926a",
+          "mode": "lf"
+        },
+        "repo:tools/test_g1_motion.py": {
+          "sha256": "8349e4656aac3bd769b181711a9da4c18c20e55cc445f711b9bb96d5cfe139c7",
+          "mode": "lf"
+        },
+        "repo:tools/client_support/__init__.py": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "mode": "lf"
+        },
+        "repo:tools/client_support/tcp_client.py": {
+          "sha256": "0f44d4d31021fe4009d69264aa7dac56edaf4761642e5daffae7dcc9d6551c8d",
+          "mode": "lf"
+        },
+        "repo:tools/client_support/tcp_protocol.py": {
+          "sha256": "a55a93fb61b39c3ee093d7b8689dc94f4bfad474bceb2a4f5c71ae711987fd19",
+          "mode": "lf"
+        },
+        "repo:tools/g1_walk_lateral.py": {
+          "sha256": "15eba7690a975d207c3e58c37af5eac4f6eaa09a25cf341a4f66fed411595b40",
+          "mode": "lf"
+        }
+      },
+      "inventory_names": [
+        "tools/analyze_static_fastlio.py",
+        "tools/audit_lidar_imu_bag.py",
+        "tools/build_g1_619_map.py",
+        "tools/build_static_bev.py",
+        "tools/calibrate_g1_motion.py",
+        "tools/client_support/__init__.py",
+        "tools/client_support/tcp_client.py",
+        "tools/client_support/tcp_protocol.py",
+        "tools/compare_fastlio_realtime.py",
+        "tools/experiment_recorder.py",
+        "tools/extract_bag_clouds.py",
+        "tools/freeze_reference_map.py",
+        "tools/g1_action_server.py",
+        "tools/g1_control_pose.py",
+        "tools/g1_final_approach.py",
+        "tools/g1_live_desktop.py",
+        "tools/g1_motion_policy.py",
+        "tools/g1_navigation_core.py",
+        "tools/g1_navigation_node.py",
+        "tools/g1_navigation_options.py",
+        "tools/g1_observation_filter.py",
+        "tools/g1_pose_init.py",
+        "tools/g1_walk_guard.py",
+        "tools/g1_walk_lateral.py",
+        "tools/live_bev_core.py",
+        "tools/live_bev_node.py",
+        "tools/package_g1_posnav.py",
+        "tools/plot_accumulated_xy.py",
+        "tools/plot_fastlio_bev.py",
+        "tools/plot_localization_bev.py",
+        "tools/posnav_fmm/__init__.py",
+        "tools/posnav_fmm/errors.py",
+        "tools/posnav_fmm/fmm_planner.py",
+        "tools/posnav_fmm/planner.py",
+        "tools/posnav_fmm/visibility.py",
+        "tools/replay_fastlio_bag.py",
+        "tools/retry_incomplete_fastlio_grid.py",
+        "tools/run_fastlio_grid.py",
+        "tools/stg_error_recorder.py",
+        "tools/summarize_fastlio_grid.py",
+        "tools/test_g1_motion.py"
+      ],
+      "launch_kind": "stock",
+      "live_bev_extra_args": [],
+      "field_verification": "pending_full_deployment_verification"
+    },
+    "near_ground": {
+      "map_dir": "/workspace/maps/619_go2base",
+      "config_file": "/workspace/maps/619_go2base/runtime_live_bev.yaml",
+      "expected_files": {
+        "map:bev_config.json": {
+          "sha256": "eb6393bdd03526e157538c0d68cfde83d30c8485bbbc2ca52cce97cff387374b",
+          "mode": "raw"
+        },
+        "map:bev_occupancy.npz": {
+          "sha256": "bc56e8d1e48fd363101723d10c5e392d22b40f65c8729fe88b11a0c8bf37effd",
+          "mode": "raw"
+        },
+        "map:map.pcd": {
+          "sha256": "bdfb87e5b5eefbdcc824c4ec099791bb86a79c01a4c1127c066622e9033f6f33",
+          "mode": "raw"
+        },
+        "map:metadata.yaml": {
+          "sha256": "8b3044c1df75fce3abd73f36486c74a943cc2bc5d346b9910c126ca2a9268f92",
+          "mode": "lf"
+        },
+        "map:no_go.npz": {
+          "sha256": "02d30ff92d8ee5e43023313dd0e7289d2d89fd742d03395fcfcac6618e647358",
+          "mode": "raw"
+        },
+        "map:runtime_live_bev.yaml": {
+          "sha256": "1e8e0fe9289f29ebb772e63998be2e6014e3e7607e6a914b88734b9ef89310f5",
+          "mode": "lf"
+        },
+        "repo:posnav/deploy/env.sh": {
+          "sha256": "9ef47fee5bdab4626673fcdbc6eb7f6c36b5a3729df1f217c85a41bfc0e48105",
+          "mode": "lf"
+        },
+        "repo:tests/test_near_ground_filter.py": {
+          "sha256": "1630addb2c7f8e9b6f80270bf28e979eb19697ff42f3d9787308728f5b68487f",
+          "mode": "lf"
+        },
+        "repo:tools/analyze_619_denoise.py": {
+          "sha256": "d5de6c49498ef2b386649b226d28533e05dc0bdbe1a900c5f72deb38b9707628",
+          "mode": "lf"
+        },
+        "repo:tools/analyze_static_fastlio.py": {
+          "sha256": "a0082f8234074e280040226d38408835c15107b7b343d851ee2b3bd958b5c043",
+          "mode": "lf"
+        },
+        "repo:tools/audit_lidar_imu_bag.py": {
+          "sha256": "6e632e66bc57d58769dbf6f52697db09be9da66ed5756f38e1cab53da24a5b03",
+          "mode": "lf"
+        },
+        "repo:tools/build_g1_619_map.py": {
+          "sha256": "161f638b0d93ea0fc657f64aa12d9fbfa27e6519bc9662316df2685ff1a21f7a",
+          "mode": "lf"
+        },
+        "repo:tools/build_static_bev.py": {
+          "sha256": "6104a353e11e4db07cd3775f9737d6d740cd47fe1ee99f0b5a9e6aa60eeb0043",
+          "mode": "lf"
+        },
+        "repo:tools/calibrate_g1_motion.py": {
+          "sha256": "c4af2ca9db4c0a17c9343ba883d5762adc5775900fc1b02f89405995171b8382",
+          "mode": "lf"
+        },
+        "repo:tools/clean_619_map.py": {
+          "sha256": "c7979d2ae128fe6c0a40a4999ee707ea4e436467d4e144a85433f9c486c4bbe5",
+          "mode": "lf"
+        },
+        "repo:tools/compare_619_go2.py": {
+          "sha256": "50e3a882f9a0b3cb68397519d6cafff77ff22d9017d63b8a8532d0e4a36def43",
+          "mode": "lf"
+        },
+        "repo:tools/compare_fastlio_realtime.py": {
+          "sha256": "bbb08aac8e735be3734dbcf7c88d5b2e4fcd49c0596854ece1d53bcd3648d669",
+          "mode": "lf"
+        },
+        "repo:tools/experiment_recorder.py": {
+          "sha256": "b732027c86d76d435701cbc21d431c117edee8af111489b6b6c9b7d758a1c8b6",
+          "mode": "lf"
+        },
+        "repo:tools/extract_bag_clouds.py": {
+          "sha256": "82ad8645cb0b445d5d8beba5d73c28d31d47663f5bcb5ca4d4253c53e286b3cc",
+          "mode": "lf"
+        },
+        "repo:tools/freeze_reference_map.py": {
+          "sha256": "bfb6aa7ec0aaada57ffc67dcc80e7229303a0c00c5712aac6ee2d144cd2aad6f",
+          "mode": "lf"
+        },
+        "repo:tools/g1_action_server.py": {
+          "sha256": "a8e298776b039072937638d7973a0bb57e8c93b209be2b57c26996a9a3c4dcde",
+          "mode": "lf"
+        },
+        "repo:tools/g1_control_pose.py": {
+          "sha256": "eaea95b5dd508964f81dfd92b6ee297c3752ab638206da2be9dc018e805a98d4",
+          "mode": "lf"
+        },
+        "repo:tools/g1_final_approach.py": {
+          "sha256": "2c4e3f3ee32dd619e05b524988a4b9ec961ad9be35158fe5f6d3008761d4adac",
+          "mode": "lf"
+        },
+        "repo:tools/g1_live_desktop.py": {
+          "sha256": "fb8d34d18e3847c6bb65a4b10b30c9793a8326909e3378870f5a277c24ab37bf",
+          "mode": "lf"
+        },
+        "repo:tools/g1_motion_policy.py": {
+          "sha256": "05de2ba7a1b9b303ce9c8c5726ed4bbff1a1e99b1ffc5c6cbb22a2a546506da0",
+          "mode": "lf"
+        },
+        "repo:tools/g1_motion_primitive.py": {
+          "sha256": "725c755d27fcc3e48292c24584e685843e81488bc4526feed78a67cbbe4a743e",
+          "mode": "lf"
+        },
+        "repo:tools/g1_navigation_core.py": {
+          "sha256": "c37ca478318952fa2fdd0f85d26cbbd4f4de449e8762047d31c74fc16b42bc07",
+          "mode": "lf"
+        },
+        "repo:tools/g1_navigation_node.py": {
+          "sha256": "7564fd8635a31a1a17881061c0bf34908a21fd1790ae00803e75472fbb8189bd",
+          "mode": "lf"
+        },
+        "repo:tools/g1_navigation_options.py": {
+          "sha256": "cc92a139c4bde5f2d04f111a1af030b9b5a2d5f3a043475a651750f732c6cc40",
+          "mode": "lf"
+        },
+        "repo:tools/g1_observation_filter.py": {
+          "sha256": "234eb9a3def6674b0b93afeb56802a1a2c1e6271e17df2fc5ca58237864225ff",
+          "mode": "lf"
+        },
+        "repo:tools/g1_pose_init.py": {
+          "sha256": "bb0d07b4c1a2f42ed86642e260395822df0eb812d4ed9842c0c599d692791323",
+          "mode": "lf"
+        },
+        "repo:tools/g1_walk_guard.py": {
+          "sha256": "278331137e2b225e714a75e17210e195882edc64d6c8286e5d100ddf4df42e26",
+          "mode": "lf"
+        },
+        "repo:tools/inspect_go2_npz.py": {
+          "sha256": "99702ea71e47c733b4cdc98b51302289255d5fb484fa48a284c98c15e4218db8",
+          "mode": "lf"
+        },
+        "repo:tools/live_bev_core.py": {
+          "sha256": "34cbde30adb069d696b44dbdb2e03ebb8711ad2d34af71ff429c9da5755ab72e",
+          "mode": "lf"
+        },
+        "repo:tools/live_bev_node.py": {
+          "sha256": "0cfa094d6bf9f89094bb660ce77365bf3e5215ab05e99fd01aeef0f06530e6e3",
+          "mode": "lf"
+        },
+        "repo:tools/package_g1_posnav.py": {
+          "sha256": "80bdb299248c49270bb093ad283f70a50229c17afa1f63464876f8f4c59522aa",
+          "mode": "lf"
+        },
+        "repo:tools/plot_accumulated_xy.py": {
+          "sha256": "3ddf680f1f910c52362c2dba7f9e1eeb624663db8c60ac9c54d826c6d7659d7d",
+          "mode": "lf"
+        },
+        "repo:tools/plot_fastlio_bev.py": {
+          "sha256": "e50f1504d4fd6f740ec0f534a9218bd9c497a582b834d8b046c1a4e4a3cad0a3",
+          "mode": "lf"
+        },
+        "repo:tools/plot_localization_bev.py": {
+          "sha256": "e91acb65ad35d050642a3095d9fb5323662b73a1193a71d5bd43977b8427ffff",
+          "mode": "lf"
+        },
+        "repo:tools/posnav_fmm/__init__.py": {
+          "sha256": "2d3d6f1756d46a546a8c0940c8999ac1e9b22d4a6494d18997d2ba32bb34a975",
+          "mode": "lf"
+        },
+        "repo:tools/posnav_fmm/errors.py": {
+          "sha256": "488b3b7d1d811b5b5d7f09f36611c8b8a69cc93c6d5dac3fcfbf626d54fcde3b",
+          "mode": "lf"
+        },
+        "repo:tools/posnav_fmm/fmm_planner.py": {
+          "sha256": "02fea72f2322b76dd5011b1227d3a4e5a232cd4cbcd64ec0bc46bf4e4f06b4e1",
+          "mode": "lf"
+        },
+        "repo:tools/posnav_fmm/planner.py": {
+          "sha256": "ca39be4c3e2ddae2829615a3aa4a22e97cb19e87d2849922df65e99ff52cdb77",
+          "mode": "lf"
+        },
+        "repo:tools/posnav_fmm/visibility.py": {
+          "sha256": "1b2173411e0bab1d099483780a1b31bda3e0c3e33e07de9b55d8b27aa21bc51b",
+          "mode": "lf"
+        },
+        "repo:tools/replay_fastlio_bag.py": {
+          "sha256": "6a9b69804be49a3ff828183490ab4bbd04e7a751dca3e421481a5b17c2b78ade",
+          "mode": "lf"
+        },
+        "repo:tools/retry_incomplete_fastlio_grid.py": {
+          "sha256": "e3999292b72ca5f7416da2843bd0d0496c5ab204285693921139c766470606df",
+          "mode": "lf"
+        },
+        "repo:tools/run_fastlio_grid.py": {
+          "sha256": "830504602b8a912a203263c44e1a482af2c0b93e8922481bb9bc98ba3fbb6390",
+          "mode": "lf"
+        },
+        "repo:tools/run_g1_live_bev.sh": {
+          "sha256": "5d2f2ead6b3f4a6d37ebb3a09dd2306cbb3baaf6d16d044ceb0efe128cf1923e",
+          "mode": "lf"
+        },
+        "repo:tools/run_live_bev.sh": {
+          "sha256": "f22437ee2e875cf0247126f6b9565fba5918a04d966c64d437e155af2eeeb5dd",
+          "mode": "lf"
+        },
+        "repo:tools/stg_error_recorder.py": {
+          "sha256": "34227d81ca65d9efdf73cf811fd90cf6e35edbd62bdac12d04755298a183ebd3",
+          "mode": "lf"
+        },
+        "repo:tools/summarize_fastlio_grid.py": {
+          "sha256": "bfd529f542810be00cb56f2b8a770cc3bcd1e041636d0e488cbc8ef2cbae926a",
+          "mode": "lf"
+        },
+        "repo:tools/test_g1_motion.py": {
+          "sha256": "8349e4656aac3bd769b181711a9da4c18c20e55cc445f711b9bb96d5cfe139c7",
+          "mode": "lf"
+        },
+        "repo:tools/client_support/__init__.py": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "mode": "lf"
+        },
+        "repo:tools/client_support/tcp_client.py": {
+          "sha256": "0f44d4d31021fe4009d69264aa7dac56edaf4761642e5daffae7dcc9d6551c8d",
+          "mode": "lf"
+        },
+        "repo:tools/client_support/tcp_protocol.py": {
+          "sha256": "a55a93fb61b39c3ee093d7b8689dc94f4bfad474bceb2a4f5c71ae711987fd19",
+          "mode": "lf"
+        },
+        "repo:tools/g1_walk_lateral.py": {
+          "sha256": "15eba7690a975d207c3e58c37af5eac4f6eaa09a25cf341a4f66fed411595b40",
+          "mode": "lf"
+        }
+      },
+      "inventory_names": [
+        "tools/analyze_619_denoise.py",
+        "tools/analyze_static_fastlio.py",
+        "tools/audit_lidar_imu_bag.py",
+        "tools/build_g1_619_map.py",
+        "tools/build_static_bev.py",
+        "tools/calibrate_g1_motion.py",
+        "tools/clean_619_map.py",
+        "tools/client_support/__init__.py",
+        "tools/client_support/tcp_client.py",
+        "tools/client_support/tcp_protocol.py",
+        "tools/compare_619_go2.py",
+        "tools/compare_fastlio_realtime.py",
+        "tools/experiment_recorder.py",
+        "tools/extract_bag_clouds.py",
+        "tools/freeze_reference_map.py",
+        "tools/g1_action_server.py",
+        "tools/g1_control_pose.py",
+        "tools/g1_final_approach.py",
+        "tools/g1_live_desktop.py",
+        "tools/g1_motion_policy.py",
+        "tools/g1_motion_primitive.py",
+        "tools/g1_navigation_core.py",
+        "tools/g1_navigation_node.py",
+        "tools/g1_navigation_options.py",
+        "tools/g1_observation_filter.py",
+        "tools/g1_pose_init.py",
+        "tools/g1_walk_guard.py",
+        "tools/g1_walk_lateral.py",
+        "tools/inspect_go2_npz.py",
+        "tools/live_bev_core.py",
+        "tools/live_bev_node.py",
+        "tools/package_g1_posnav.py",
+        "tools/plot_accumulated_xy.py",
+        "tools/plot_fastlio_bev.py",
+        "tools/plot_localization_bev.py",
+        "tools/posnav_fmm/__init__.py",
+        "tools/posnav_fmm/errors.py",
+        "tools/posnav_fmm/fmm_planner.py",
+        "tools/posnav_fmm/planner.py",
+        "tools/posnav_fmm/visibility.py",
+        "tools/replay_fastlio_bag.py",
+        "tools/retry_incomplete_fastlio_grid.py",
+        "tools/run_fastlio_grid.py",
+        "tools/stg_error_recorder.py",
+        "tools/summarize_fastlio_grid.py",
+        "tools/test_g1_motion.py"
+      ],
+      "launch_kind": "compat",
+      "live_bev_extra_args": [],
+      "field_verification": "pending_field_g1_motion_policy_and_full_tools_sha"
+    },
+    "near_ground_goalclear": {
+      "map_dir": "/workspace/RealWorldG1/maps/619_go2base_goalclear_20261210",
+      "config_file": "/workspace/RealWorldG1/maps/619_go2base_goalclear_20261210/runtime_live_bev.yaml",
+      "expected_files": {
+        "map:bev_config.json": {
+          "sha256": "eb6393bdd03526e157538c0d68cfde83d30c8485bbbc2ca52cce97cff387374b",
+          "mode": "raw"
+        },
+        "map:bev_occupancy.npz": {
+          "sha256": "c8bed76638307e527854cd93d3603a57b6c02619b58bb3440837eb06c813d1e9",
+          "mode": "raw"
+        },
+        "map:map.pcd": {
+          "sha256": "bdfb87e5b5eefbdcc824c4ec099791bb86a79c01a4c1127c066622e9033f6f33",
+          "mode": "raw"
+        },
+        "map:metadata.yaml": {
+          "sha256": "8b3044c1df75fce3abd73f36486c74a943cc2bc5d346b9910c126ca2a9268f92",
+          "mode": "lf"
+        },
+        "map:no_go.npz": {
+          "sha256": "02d30ff92d8ee5e43023313dd0e7289d2d89fd742d03395fcfcac6618e647358",
+          "mode": "raw"
+        },
+        "map:runtime_live_bev.yaml": {
+          "sha256": "1e8e0fe9289f29ebb772e63998be2e6014e3e7607e6a914b88734b9ef89310f5",
+          "mode": "lf"
+        },
+        "repo:posnav/deploy/env.sh": {
+          "sha256": "9ef47fee5bdab4626673fcdbc6eb7f6c36b5a3729df1f217c85a41bfc0e48105",
+          "mode": "lf"
+        },
+        "repo:tests/test_near_ground_filter.py": {
+          "sha256": "1630addb2c7f8e9b6f80270bf28e979eb19697ff42f3d9787308728f5b68487f",
+          "mode": "lf"
+        },
+        "repo:tools/analyze_619_denoise.py": {
+          "sha256": "d5de6c49498ef2b386649b226d28533e05dc0bdbe1a900c5f72deb38b9707628",
+          "mode": "lf"
+        },
+        "repo:tools/analyze_static_fastlio.py": {
+          "sha256": "a0082f8234074e280040226d38408835c15107b7b343d851ee2b3bd958b5c043",
+          "mode": "lf"
+        },
+        "repo:tools/audit_lidar_imu_bag.py": {
+          "sha256": "6e632e66bc57d58769dbf6f52697db09be9da66ed5756f38e1cab53da24a5b03",
+          "mode": "lf"
+        },
+        "repo:tools/build_g1_619_map.py": {
+          "sha256": "161f638b0d93ea0fc657f64aa12d9fbfa27e6519bc9662316df2685ff1a21f7a",
+          "mode": "lf"
+        },
+        "repo:tools/build_static_bev.py": {
+          "sha256": "6104a353e11e4db07cd3775f9737d6d740cd47fe1ee99f0b5a9e6aa60eeb0043",
+          "mode": "lf"
+        },
+        "repo:tools/calibrate_g1_motion.py": {
+          "sha256": "c4af2ca9db4c0a17c9343ba883d5762adc5775900fc1b02f89405995171b8382",
+          "mode": "lf"
+        },
+        "repo:tools/clean_619_map.py": {
+          "sha256": "c7979d2ae128fe6c0a40a4999ee707ea4e436467d4e144a85433f9c486c4bbe5",
+          "mode": "lf"
+        },
+        "repo:tools/compare_619_go2.py": {
+          "sha256": "50e3a882f9a0b3cb68397519d6cafff77ff22d9017d63b8a8532d0e4a36def43",
+          "mode": "lf"
+        },
+        "repo:tools/compare_fastlio_realtime.py": {
+          "sha256": "bbb08aac8e735be3734dbcf7c88d5b2e4fcd49c0596854ece1d53bcd3648d669",
+          "mode": "lf"
+        },
+        "repo:tools/experiment_recorder.py": {
+          "sha256": "b732027c86d76d435701cbc21d431c117edee8af111489b6b6c9b7d758a1c8b6",
+          "mode": "lf"
+        },
+        "repo:tools/extract_bag_clouds.py": {
+          "sha256": "82ad8645cb0b445d5d8beba5d73c28d31d47663f5bcb5ca4d4253c53e286b3cc",
+          "mode": "lf"
+        },
+        "repo:tools/freeze_reference_map.py": {
+          "sha256": "bfb6aa7ec0aaada57ffc67dcc80e7229303a0c00c5712aac6ee2d144cd2aad6f",
+          "mode": "lf"
+        },
+        "repo:tools/g1_action_server.py": {
+          "sha256": "a8e298776b039072937638d7973a0bb57e8c93b209be2b57c26996a9a3c4dcde",
+          "mode": "lf"
+        },
+        "repo:tools/g1_control_pose.py": {
+          "sha256": "eaea95b5dd508964f81dfd92b6ee297c3752ab638206da2be9dc018e805a98d4",
+          "mode": "lf"
+        },
+        "repo:tools/g1_final_approach.py": {
+          "sha256": "9006bdc6c8e1e4e0d2fe28bef1b98b3bcd654d0d152f796d7182ed144da7cf9b",
+          "mode": "lf"
+        },
+        "repo:tools/g1_live_desktop.py": {
+          "sha256": "fb8d34d18e3847c6bb65a4b10b30c9793a8326909e3378870f5a277c24ab37bf",
+          "mode": "lf"
+        },
+        "repo:tools/g1_motion_policy.py": {
+          "sha256": "72ddc3b2a876a9be76e1cf446af7ef6a1f6650eb8a16a76ac24ed2338cbec2e8",
+          "mode": "lf"
+        },
+        "repo:tools/g1_motion_primitive.py": {
+          "sha256": "725c755d27fcc3e48292c24584e685843e81488bc4526feed78a67cbbe4a743e",
+          "mode": "lf"
+        },
+        "repo:tools/g1_navigation_core.py": {
+          "sha256": "deb20e2068bf04659a81908826ff1d814b3ee200bea7b0403165527426b6989b",
+          "mode": "lf"
+        },
+        "repo:tools/g1_navigation_node.py": {
+          "sha256": "7564fd8635a31a1a17881061c0bf34908a21fd1790ae00803e75472fbb8189bd",
+          "mode": "lf"
+        },
+        "repo:tools/g1_navigation_options.py": {
+          "sha256": "71b2a3221eaac2551baf44bf4adf00c7a7e3c382bb2e69df94ad0a316552dcf7",
+          "mode": "lf"
+        },
+        "repo:tools/g1_observation_filter.py": {
+          "sha256": "234eb9a3def6674b0b93afeb56802a1a2c1e6271e17df2fc5ca58237864225ff",
+          "mode": "lf"
+        },
+        "repo:tools/g1_pose_init.py": {
+          "sha256": "bb0d07b4c1a2f42ed86642e260395822df0eb812d4ed9842c0c599d692791323",
+          "mode": "lf"
+        },
+        "repo:tools/g1_walk_guard.py": {
+          "sha256": "278331137e2b225e714a75e17210e195882edc64d6c8286e5d100ddf4df42e26",
+          "mode": "lf"
+        },
+        "repo:tools/inspect_go2_npz.py": {
+          "sha256": "99702ea71e47c733b4cdc98b51302289255d5fb484fa48a284c98c15e4218db8",
+          "mode": "lf"
+        },
+        "repo:tools/live_bev_core.py": {
+          "sha256": "34cbde30adb069d696b44dbdb2e03ebb8711ad2d34af71ff429c9da5755ab72e",
+          "mode": "lf"
+        },
+        "repo:tools/live_bev_node.py": {
+          "sha256": "0cfa094d6bf9f89094bb660ce77365bf3e5215ab05e99fd01aeef0f06530e6e3",
+          "mode": "lf"
+        },
+        "repo:tools/package_g1_posnav.py": {
+          "sha256": "80bdb299248c49270bb093ad283f70a50229c17afa1f63464876f8f4c59522aa",
+          "mode": "lf"
+        },
+        "repo:tools/plot_accumulated_xy.py": {
+          "sha256": "3ddf680f1f910c52362c2dba7f9e1eeb624663db8c60ac9c54d826c6d7659d7d",
+          "mode": "lf"
+        },
+        "repo:tools/plot_fastlio_bev.py": {
+          "sha256": "e50f1504d4fd6f740ec0f534a9218bd9c497a582b834d8b046c1a4e4a3cad0a3",
+          "mode": "lf"
+        },
+        "repo:tools/plot_localization_bev.py": {
+          "sha256": "e91acb65ad35d050642a3095d9fb5323662b73a1193a71d5bd43977b8427ffff",
+          "mode": "lf"
+        },
+        "repo:tools/posnav_fmm/__init__.py": {
+          "sha256": "2d3d6f1756d46a546a8c0940c8999ac1e9b22d4a6494d18997d2ba32bb34a975",
+          "mode": "lf"
+        },
+        "repo:tools/posnav_fmm/errors.py": {
+          "sha256": "488b3b7d1d811b5b5d7f09f36611c8b8a69cc93c6d5dac3fcfbf626d54fcde3b",
+          "mode": "lf"
+        },
+        "repo:tools/posnav_fmm/fmm_planner.py": {
+          "sha256": "02fea72f2322b76dd5011b1227d3a4e5a232cd4cbcd64ec0bc46bf4e4f06b4e1",
+          "mode": "lf"
+        },
+        "repo:tools/posnav_fmm/planner.py": {
+          "sha256": "ca39be4c3e2ddae2829615a3aa4a22e97cb19e87d2849922df65e99ff52cdb77",
+          "mode": "lf"
+        },
+        "repo:tools/posnav_fmm/visibility.py": {
+          "sha256": "1b2173411e0bab1d099483780a1b31bda3e0c3e33e07de9b55d8b27aa21bc51b",
+          "mode": "lf"
+        },
+        "repo:tools/replay_fastlio_bag.py": {
+          "sha256": "6a9b69804be49a3ff828183490ab4bbd04e7a751dca3e421481a5b17c2b78ade",
+          "mode": "lf"
+        },
+        "repo:tools/retry_incomplete_fastlio_grid.py": {
+          "sha256": "e3999292b72ca5f7416da2843bd0d0496c5ab204285693921139c766470606df",
+          "mode": "lf"
+        },
+        "repo:tools/run_fastlio_grid.py": {
+          "sha256": "830504602b8a912a203263c44e1a482af2c0b93e8922481bb9bc98ba3fbb6390",
+          "mode": "lf"
+        },
+        "repo:tools/run_g1_live_bev.sh": {
+          "sha256": "5d2f2ead6b3f4a6d37ebb3a09dd2306cbb3baaf6d16d044ceb0efe128cf1923e",
+          "mode": "lf"
+        },
+        "repo:tools/run_live_bev.sh": {
+          "sha256": "f22437ee2e875cf0247126f6b9565fba5918a04d966c64d437e155af2eeeb5dd",
+          "mode": "lf"
+        },
+        "repo:tools/stg_error_recorder.py": {
+          "sha256": "34227d81ca65d9efdf73cf811fd90cf6e35edbd62bdac12d04755298a183ebd3",
+          "mode": "lf"
+        },
+        "repo:tools/summarize_fastlio_grid.py": {
+          "sha256": "bfd529f542810be00cb56f2b8a770cc3bcd1e041636d0e488cbc8ef2cbae926a",
+          "mode": "lf"
+        },
+        "repo:tools/test_g1_motion.py": {
+          "sha256": "8349e4656aac3bd769b181711a9da4c18c20e55cc445f711b9bb96d5cfe139c7",
+          "mode": "lf"
+        },
+        "repo:tools/client_support/__init__.py": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "mode": "lf"
+        },
+        "repo:tools/client_support/tcp_client.py": {
+          "sha256": "0f44d4d31021fe4009d69264aa7dac56edaf4761642e5daffae7dcc9d6551c8d",
+          "mode": "lf"
+        },
+        "repo:tools/client_support/tcp_protocol.py": {
+          "sha256": "a55a93fb61b39c3ee093d7b8689dc94f4bfad474bceb2a4f5c71ae711987fd19",
+          "mode": "lf"
+        },
+        "repo:tools/g1_walk_lateral.py": {
+          "sha256": "15eba7690a975d207c3e58c37af5eac4f6eaa09a25cf341a4f66fed411595b40",
+          "mode": "lf"
+        }
+      },
+      "inventory_names": [
+        "tools/analyze_619_denoise.py",
+        "tools/analyze_static_fastlio.py",
+        "tools/audit_lidar_imu_bag.py",
+        "tools/build_g1_619_map.py",
+        "tools/build_static_bev.py",
+        "tools/calibrate_g1_motion.py",
+        "tools/clean_619_map.py",
+        "tools/client_support/__init__.py",
+        "tools/client_support/tcp_client.py",
+        "tools/client_support/tcp_protocol.py",
+        "tools/compare_619_go2.py",
+        "tools/compare_fastlio_realtime.py",
+        "tools/experiment_recorder.py",
+        "tools/extract_bag_clouds.py",
+        "tools/freeze_reference_map.py",
+        "tools/g1_action_server.py",
+        "tools/g1_control_pose.py",
+        "tools/g1_final_approach.py",
+        "tools/g1_live_desktop.py",
+        "tools/g1_motion_policy.py",
+        "tools/g1_motion_primitive.py",
+        "tools/g1_navigation_core.py",
+        "tools/g1_navigation_node.py",
+        "tools/g1_navigation_options.py",
+        "tools/g1_observation_filter.py",
+        "tools/g1_pose_init.py",
+        "tools/g1_walk_guard.py",
+        "tools/g1_walk_lateral.py",
+        "tools/inspect_go2_npz.py",
+        "tools/live_bev_core.py",
+        "tools/live_bev_node.py",
+        "tools/package_g1_posnav.py",
+        "tools/plot_accumulated_xy.py",
+        "tools/plot_fastlio_bev.py",
+        "tools/plot_localization_bev.py",
+        "tools/posnav_fmm/__init__.py",
+        "tools/posnav_fmm/errors.py",
+        "tools/posnav_fmm/fmm_planner.py",
+        "tools/posnav_fmm/planner.py",
+        "tools/posnav_fmm/visibility.py",
+        "tools/replay_fastlio_bag.py",
+        "tools/retry_incomplete_fastlio_grid.py",
+        "tools/run_fastlio_grid.py",
+        "tools/stg_error_recorder.py",
+        "tools/summarize_fastlio_grid.py",
+        "tools/test_g1_motion.py"
+      ],
+      "launch_kind": "compat",
+      "live_bev_extra_args": [
+        "--walk-lateral"
+      ],
+      "field_verification": "pending_field_g1_motion_policy_and_full_tools_sha"
+    }
+  }
+}
