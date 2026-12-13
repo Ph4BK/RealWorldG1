@@ -1,0 +1,54 @@
+{
+  "baselines": {
+    "g1_final_approach.py": "2c4e3f3ee32dd619e05b524988a4b9ec961ad9be35158fe5f6d3008761d4adac",
+    "g1_navigation_core.py": "c37ca478318952fa2fdd0f85d26cbbd4f4de449e8762047d31c74fc16b42bc07"
+  },
+  "checks": {
+    "case_bev_rules.py": "c1a4eef344eccdf3bc25ef74b1bf1e3a44cc9cd556ddf38657ce5751d0c9fd03",
+    "case_fine_lateral.py": "12c58d604afdca0f20e4dfe1bbcaf7cee13c50bfd77dfa8fbe21c1346b7f7fd8",
+    "case_merge_ros.py": "ba827451647f5e2d5ced7c05dc164df5ec4ca63a629a2a13679df40d2eb735ce",
+    "case_nav_lateral.py": "0514b6321151da0bc5bfa5cb5636a3c08d0789c1582e0a93c2f72269da37e95c",
+    "case_near_heading.py": "a83552177f9ea9964d8e0e739ecca955dc2c37cb1af52c75d7ec11cc7369e1ec",
+    "case_near_wiring.py": "26702231ca35057a58c917e02f4f8e639fc9195fb73a85f39bce66bbe6b952dc",
+    "case_policy_boundaries.py": "eed1d2f091e6dfb685d2684198a65968846ce39157b34852843eeec856a48ae7",
+    "case_quiet_diagnostics.py": "cc098510d4abfa318bcebfe21911fc8582ba7a03348ace8cec519216a8d8b4ff",
+    "case_ros_wiring.py": "35cfdaf9ce7004dc5debfe67aa66b48d9dd9a6094477727278b7d494277aac74",
+    "case_short_navigation.py": "56739c8a3cfbf4afe3b37f43985fc2a5ec30683400df81f832ff2ad56b487cd1",
+    "case_stop_path.py": "6a0551b473cf7c5538670371a90e80aba8cdd442cca376dd5b3102180c273991",
+    "case_walk_turn.py": "7584d1652001acd284358a1e826099bf7d3c57bf04e2d274d7d9adc0a9107027",
+    "case_wiring.py": "8a7ec1c2f9f11ac0587a6de5caac856811a3a2ed3a0f51e48eb479e9466049d3"
+  },
+  "cli": {
+    "g1_619.py": "9e1aa5f8397265356263026f279d3cb5008b7460b75330d5df628a5482d60179",
+    "g1_619_config.json": "2f46191453705a50300539ec715ca29066ce361315a1e8426d236a3efefa98bd",
+    "reviewed_call_nav.py": "e39acb3255a7e615e2e180433eb24fa405dc55319c3e4a1dc015962223451f21",
+    "ros_steps.py": "20e1be421d3cca9ca3775b45c8582e263bb46893891da5d746cddb9ac59cd4e6"
+  },
+  "cli_checks": {
+    "case_deployed_profile.py": "29af1f5a74c8c0c626c4acc21270f95f5a124208e003c7c32dce60af4e80259b",
+    "case_r3.py": "e770f4c0a716548d597e539819a79666e03c1039895305b1bd709a19f8ff9b58",
+    "case_workflow.py": "4eeb8e891313ffb976b9bb7c953fc413172b1060af57d357e4802ffe1a0e17cb"
+  },
+  "support": {
+    "__init__.py": "f2d122e9db7f0677fe551b8c941985afe46e1640fa4ef1470e0cccfd701dd20a",
+    "fastlio/config/live_bev.yaml": "4835b8161212379a7bec7e6754cb3b8426e7f61fa44be7fcf215bd6df24ff944",
+    "fastlio/rviz/live_bev.rviz": "8b9868234cb39da994199962e4ba6f51992f64a312cfc7bf95c94acf63e026fa",
+    "fastlio/rviz/pose_replay_panel/CMakeLists.txt": "228af98536cb8e465dcd537f78527588c25d20d16b472709419002d78aa83316",
+    "fastlio/rviz/pose_replay_panel/live_panel.cpp": "d4bdc00e77ca104f12d06a7d8d0a05224b150185c464e660fc27df3710648a23",
+    "fastlio/rviz/pose_replay_panel/package.xml": "b9fdf9e3c725f1aed746a185b9af1c03fa846c29673cdfe7cccc86a0a4600ef0",
+    "fastlio/rviz/pose_replay_panel/panel.cpp": "0a0c80866653037bc9730ba15b4b398237f082a7308cc630d058985b9dc36d00",
+    "fastlio/rviz/pose_replay_panel/plugins.xml": "cead2497b3856c6abca6fa3badcb8aa624222582e2fad9d5cd82de4e7a8a4cb5",
+    "fastlio/rviz/pose_replay_panel/red_goal_tool.cpp": "7c7476f8dc5ce4391cca7c90d3a654ba87c9495e5696ca8cf0154618b68594b0",
+    "posnav/bridge/livebev_pose.py": "fcfd2051404e05b31b1228c96331e34f82a80fcbc6079c859169a18357830436",
+    "posnav/bridge/tcp_bridge.py": "25a2ca763858113ee7b0b1bb688b4d89e9baf37a64813e6f5ee8226de77f9935",
+    "posnav/bridge/tcp_protocol.py": "52c6df3afbb6265c1d5b3051183a22a7a971a2e0cd24650e654b84cd957913e3",
+    "posnav/deploy/build.sh": "4fd4b078c7235fd35ac36664c693f6352da2dd7a943650bf2c0c4b2139b1cd43",
+    "posnav/deploy/build_nav_interfaces.sh": "ae9c109bbf3eac6fab3b2927f8858a7f875a7265f1e72a70310faa0eadcaad64",
+    "posnav/deploy/install_planning_deps.sh": "7a7b54ed4b8d08bc0eed1bf8acc241593118b2ebeb048e9b0d4aee9cae98e2a4",
+    "posnav/deploy/run_tcp_bridge.sh": "f072fe3b123ef361e984a1f50939a88fadb14083a14126044230c23b617cd0fa",
+    "posnav/deploy/start_desktop.sh": "dfd57aded3b89f09c1c83c1cd9d9de398dc424bebf4806c3cf7c8931e248f35b",
+    "posnav/interfaces/nav_interfaces/CMakeLists.txt": "97d5de58572fa71079928439c787bd7ff4c97348f5740d44a413e63d1ec1eaab",
+    "posnav/interfaces/nav_interfaces/action/NavigateTo.action": "87d43fdb6a1198937862a0d3389128861cf42f933155791cc05090dcc28f620f",
+    "posnav/interfaces/nav_interfaces/package.xml": "633c99c4cd8d766e05ef29e1dcb47adc71765b7b723e97529949d51f386369b5"
+  }
+}
