@@ -18,7 +18,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='g1-posnav-bundle-') as directory:
         staged=Path(directory)/'RealWorldG1';staged.mkdir()
         files=['docs/G1_PosNav真机部署.md','posnav/README.md','tools/live_bev_node.py','tools/live_bev_core.py','tools/run_live_bev.sh','tools/g1_live_desktop.py',
-               'tools/g1_control_pose.py',
+               'tools/g1_control_pose.py','tests/test_g1_live_desktop.py',
                'tools/g1_observation_filter.py','tools/g1_walk_guard.py',
                'tools/g1_navigation_options.py','tools/g1_motion_policy.py',
                'docs/619_navigation_hardening_20261126.md','docs/619_right_drift_20261126.md',

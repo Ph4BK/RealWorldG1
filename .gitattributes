@@ -5,3 +5,6 @@ maps/619_go2base/** -text whitespace=cr-at-eol,-blank-at-eof
 maps/full_lab_v1/** -text whitespace=cr-at-eol,-blank-at-eof
 # Frozen regression sources retain their normalized historical bytes and SHA256.
 tests/baselines/** -text whitespace=cr-at-eol,-blank-at-eof
+# These scripts are executed by bash on the robot, including after Windows checkout.
+tools/*.sh text eol=lf
+posnav/deploy/*.sh text eol=lf
