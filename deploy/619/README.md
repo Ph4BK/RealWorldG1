@@ -24,6 +24,32 @@ python3 ../g1-619-review/g1_cli_r3/g1_619.py --preview up
 
 还原结果是源码与配置，未包含 Docker 镜像、FAST-LIO 编译产物、ROS 工作区缓存、原始实验日志、设备凭据或 SONIC 模型。机上旧 `package_g1_posnav.py` 仅按原指纹保留，当前目录的还原入口为 `assemble.py`。不要用现场差异目录覆盖主线。
 
+## 可选的遇障日志版
+
+需要区分障碍触发的重规划与正常换段时，在仓库根目录执行以下命令。日志版需要 Git。省略 `--obstacle-logs` 仍会还原 12 月 13 日原始快照。
+
+```bash
+python3 deploy/619/assemble.py --obstacle-logs --output ../g1-619-logs
+python3 tests/test_619_snapshot.py
+```
+
+还原脚本先校验现场快照，再在临时目录应用 [日志差异](obstacle_logs/logging.patch)，核对[增量文件指纹](obstacle_logs/sources.json)和默认组合全部 56 项。只更新导航节点、记录器及两处配套指纹，附带只读查看工具和测试。请保留原配置与代码配对，避免覆盖现场其他改动。还原不会部署或重启服务。运行下方离线测试时，将工作目录换成 `../g1-619-logs`。
+
+**如何看一次停车有没有触发重规划**
+
+调用方沿用原来的 `--record-experiment` 参数。日志版已部署并重新启动后，在主机的另一个终端执行以下命令。也可用还原目录里的同名脚本读取已拷回的单个会话。
+
+```bash
+python3 ~/g1_cli_r3/watch_obstacles.py -f
+python3 ~/g1_cli_r3/watch_obstacles.py /path/to/UTC-session
+```
+
+无路径时选择默认目录下最新的已记录会话，请先核对打印的目录和时间。启动行 `[OBSTACLE] trace ready` 给出障碍模式、地图话题和记录目录。关闭实验记录时仍输出 ROS INFO，但不会生成本次实验文件。`-f` 跟随该会话的 `component_logs/navigation.log`，服务重启后需要重新打开。旧会话缺少的统计显示为 `null`。
+
+1. 用 `events.jsonl` 的 `trial_id`、`wait_id` 找同一趟的等待。首次阻塞、到期复查和结束会标记 `[OBSTACLE]`、`[RESUME]` 或 `[REPLAN]`。看 `layer`、`check_source`、`blocked_rc`、`cell_kind` 与 `map_ref` 可定位通行检查失败的位置。距离算到首个受阻格中心，可能落在膨胀带，无法直接推断物体净空或物体是否移动。
+2. `replan_requested` 只表示请求。去 `trials/trial_0001/planning.jsonl` 找同一等待编号、`trigger=obstacle_persisted` 的实际调用，查看 `attempt_id`、`outcome`、`selected_stg`。请求后取消可能没有调用。选出短期目标后还需看执行结果。候选段被拒后重试单列为 `stg_blocked`，正常换段记为 `next_stg`。
+3. 每趟 `result.json` 分开统计 `obstacle_checks_failed_by_layer`、`obstacle_waits`、`obstacle_replans`。旧字段 `obstacle_checks_failed` 现在含停止层和规划层的每次失败，同一次等待可检查多次。精调受阻可等待后以 `fine_passage_blocked` 结束，重规划次数仍为 0。`obstacle_log_error` 有值时，这趟诊断记录可能不完整。
+
 ## 现场用的参数
 
 | 项目 | 实际配置及含义 |

@@ -1,0 +1,10 @@
+{
+  "RealWorldG1/tests/test_obstacle_logging.py": "ae5c7078d021cc6ac59a14c03865456d01197778a7b4662fdcbecf5a708a908a",
+  "RealWorldG1/tools/experiment_recorder.py": "e516ed372a1ccbc5c8bd22aac303ab05c39b2464f39445fe80a2711a5bc1ea48",
+  "RealWorldG1/tools/g1_navigation_node.py": "2ec5e12512fd356322b2090e7263d329efa59e7c302fc2a3914ed7e2d3fd6dd4",
+  "g1_cli_r3/g1_619_config.json": "a4277c86c2340c12b3a08571f417cc44b9c2a1438516b3d7f57c4837d54de120",
+  "g1_cli_r3/test_r3.py": "a0f4e543d3307ca30c8851aae0bfa1e946d992feaab98ec1fe9fee686f210ef9",
+  "g1_cli_r3/test_watch_obstacles.py": "10445835547bbc57f7b493c6bacc91441dced371af6a8ca11fb6d4ac73297517",
+  "g1_cli_r3/watch_obstacles.py": "eb60f16144afee6693ef45765bd7d3c1636b19951ea7bae6c92cec8d5f6086f6",
+  "logging.patch": "3b8ee3a929a8afd7ed97e31a52b96749fa6910939cce64e78838c6acbbf910c7"
+}

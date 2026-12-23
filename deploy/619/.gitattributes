@@ -2,3 +2,4 @@
 *.json text eol=lf
 *.sh text eol=lf
 *.npz -text
+*.patch text eol=lf whitespace=-blank-at-eol
