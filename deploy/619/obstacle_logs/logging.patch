@@ -1,0 +1,378 @@
+--- a/RealWorldG1/tools/experiment_recorder.py
++++ b/RealWorldG1/tools/experiment_recorder.py
+@@ -155,6 +155,9 @@
+ maps/*.npz 的 data 为原始 OccupancyGrid，配套 JSON 保存原点姿态、分辨率、
+ frame_id、源时间及记录时间；快照覆盖任务起止、规划、通行检查失败，不是全量地图流。
+ command_change 只记录指令变化，非完整 50 Hz 指令流，也不是实际速度测量。
++passage_blocked 记录受阻栅格中心和膨胀层。连续等待按轮记录，失败检查逐次计数。
++obstacle_wait_started/recheck/finished 用 wait_id 连到 planning.jsonl 的 trigger。
++obstacle_replans 只数持续受阻后真正发起的规划，selected 只表示选出 STG。
+ annotations.jsonl 初始为空，人工可填 timestamp、trial_id、干扰类型、起止、描述、视频索引。
+ 若后补人工说明，需重新生成 checksums.sha256，或将说明作为外部补充交付。
+ 
+@@ -270,6 +273,150 @@
+                 f'{sha256(p)}  {p.relative_to(self.path).as_posix()}\n' for p in paths), encoding='utf-8')
+ 
+ 
++class PassageLog:
++    """Per-goal observer. Never makes a clearance decision or publishes a command."""
++
++    WAIT = ('obstacle', 'fine_obstacle', 'fine_entry_obstacle')
++
++    def __init__(self):
++        self.wait = None
++        self.wait_id = 0
++        self.attempt = 0
++        self.pending = ('initial', None)
++        self.hits = []
++        self.result = None
++
++    def failed(self, state, layer, start, end, limit=None):
++        # During control only retain the endpoints. Resolve the cell after send().
++        if state == 'plan':
++            source = 'stg_validation' if self.result else 'direct_probe'
++        elif state in ('walk', 'obstacle'):
++            source = 'lateral_preview' if layer == 'planning' else 'walking_path'
++        else:
++            source = state
++        self.hits.append(dict(layer=layer, start_xy=tuple(start), checked_end_xy=tuple(end),
++                              checked_state=state, check_source=source, limit_m=limit,
++                              attempt_id=None if source == 'direct_probe' else self.attempt or None))
++
++    def start_plan(self):
++        trigger, wait_id = self.pending
++        self.pending = ('next_stg', None)
++        self.attempt += 1
++        return dict(trigger=trigger, wait_id=wait_id)
++
++    def planned(self, context, outcome, stg=None):
++        self.result = dict(**context, outcome=outcome, selected_stg=stg,
++                           attempt_id=self.attempt)
++
++    @staticmethod
++    def _location(node, layer, start, end):
++        # Same order as line_is_collision_free. Centre of a rejected grid cell,
++        # not a range measurement of the object that caused the inflation.
++        from posnav_fmm.visibility import supercover_line
++        grid = node.stop_free if layer == 'stop' else node.free
++        rows, cols = grid.shape
++        for r, c in supercover_line(node.cell(start), node.cell(end)):
++            inside = 0 <= r < rows and 0 <= c < cols
++            if inside and grid[r, c]:
++                continue
++            xy = (float(node.origin[0] + (c + .5) * node.resolution),
++                  float(node.origin[1] + (r + .5) * node.resolution))
++            kind = ('out_of_map' if not inside else
++                    'occupied_or_unknown' if node.occupancy[r, c] else 'inflated')
++            return dict(blocked_rc=(r, c), blocked_xy=xy, cell_kind=kind,
++                        distance_m=math.dist(node.control.pose[:2], xy))
++        return {}
++
++    def flush(self, node):
++        """Run after command publication, including cancellation and terminal ticks."""
++        c, rec = node.control, node.experiment
++        state = c.state
++        waiting = state in self.WAIT
++        old = self.wait
++        hits, self.hits = self.hits, []
++        result, self.result = self.result, None
++        # Preserve causes across intervening paused/settling ticks. A request
++        # is counted as an actual replan only when plan() is called again.
++        if state == 'guard_replan_settle':
++            self.pending = ('guard_no_progress', None)
++        elif state == 'recovery_settle':
++            self.pending = ('recovery', None)
++        elif state in ('plan_wait', 'recovery_prepare') and result:
++            rejected = any(h['check_source'] == 'stg_validation' for h in hits)
++            self.pending = ('stg_blocked' if rejected else 'planning_retry', None)
++        if not (old or hits or waiting or (result and result['trigger'] in ('obstacle_persisted', 'stg_blocked'))):
++            return
++
++        def emit(event, label, message, **fields):
++            if rec:
++                rec.event(event, map_ref=node.snapshot(), pose=c.pose, **fields)
++            trial = rec.trial_id if rec else 'unrecorded'
++            node.get_logger().info(f'[{label}] trial={trial} {message}')
++
++        if result and result['trigger'] in ('obstacle_persisted', 'stg_blocked'):
++            emit('obstacle_replan_result', 'REPLAN',
++                 'attempt={attempt_id} trigger={trigger} wait={wait_id} '
++                 'outcome={outcome} stg={selected_stg}'.format(**result), **result)
++
++        # A fine-entry check runs every control tick. Count every failure but
++        # snapshot only the first hit and actual wait deadline renewals.
++        renewed = bool(old and waiting and c.until != old['until'])
++        if waiting and not old:
++            self.wait_id += 1
++        if rec:
++            for hit in hits:
++                rec.obstacles += 1
++                rec.failed_by_layer[hit['layer']] += 1
++        detail = {}
++        if hits and (not old or renewed or not waiting):
++            for hit in hits:
++                detail = dict(hit, **self._location(node, hit['layer'], hit['start_xy'],
++                                                     hit['checked_end_xy']))
++                if rec:
++                    rec.event('passage_blocked', map_ref=node.snapshot(), pose=c.pose,
++                              wait_id=self.wait_id if waiting or old else None,
++                              state_after=state, **detail)
++                if not waiting and not old:
++                    node.get_logger().info(f'[OBSTACLE] check_failed source={hit["check_source"]} '
++                                           f'layer={hit["layer"]} cell={detail.get("blocked_rc")} state={state}')
++
++        if waiting and (not old or renewed):
++            if not old:
++                if rec:
++                    rec.obstacle_waits += 1
++                self.wait = dict(state=state, started=time.monotonic(), checks=0, round=0)
++            self.wait.update(until=c.until, round=self.wait['round']+1)
++            event = 'obstacle_wait_recheck' if old else 'obstacle_wait_started'
++            distance = detail.get('distance_m')
++            distance_text = f'{distance:.3f}m' if distance is not None else 'unknown'
++            emit(event, 'OBSTACLE',
++                 f'{event} id={self.wait_id} state={state} round={self.wait["round"]} '
++                 f'layer={detail.get("layer")} cell={detail.get("blocked_rc")} '
++                 f'cell_distance={distance_text}', wait_id=self.wait_id, state=state,
++                 wait_round=self.wait['round'], **detail)
++        if self.wait:
++            self.wait['checks'] += len(hits)
++        if old and not waiting:
++            if not c.active:
++                outcome = 'blocked' if c.reason == 'fine_passage_blocked' else 'interrupted'
++            elif state == 'plan':
++                outcome = 'replan_requested'
++                self.pending = ('obstacle_persisted', self.wait_id)
++            elif state == 'walk_settle':
++                outcome = 'segment_ended'
++            else:
++                outcome = 'continued' if state == 'walk' else 'recheck'
++            elapsed = time.monotonic() - old['started']
++            label = {'replan_requested':'REPLAN', 'continued':'RESUME'}.get(outcome, 'OBSTACLE')
++            emit('obstacle_wait_finished', label,
++                 f'wait={self.wait_id} {old["state"]}->{state} outcome={outcome} '
++                 f'elapsed={elapsed:.3f}s checks={old["checks"]}',
++                 wait_id=self.wait_id, state=old['state'], next_state=state,
++                 outcome=outcome, wait_s=elapsed, checks_failed=old['checks'],
++                 wait_rounds=old['round'], controller_reason=c.reason)
++            self.wait = None
++
++
+ class TrialRecorder:
+     def __init__(self, path, parameters):
+         self.path = Path(path)
+@@ -281,6 +428,10 @@
+         self.count = self.attempt = self.stg_count = 0
+         self.obstacles = 0
+         self.last_command = None
++        self.failed_by_layer = dict(planning=0, stop=0)
++        self.obstacle_waits = 0
++        self.planning_by_trigger = {}
++        self.passage_log_error = None
+         self.map_refs = {}
+         self.results = {}
+         self.latest_pose_stamp = None
+@@ -308,6 +459,10 @@
+         self.trial_id = f'trial_{self.count:04d}'
+         self.stg_id = None
+         self.attempt = self.stg_count = self.obstacles = self.pose_samples = 0
++        self.failed_by_layer = dict(planning=0, stop=0)
++        self.obstacle_waits = 0
++        self.planning_by_trigger = {}
++        self.passage_log_error = None
+         self.map_refs = {}
+         self.last_command = self.previous_pose = None
+         self.goal = tuple(goal)
+@@ -339,11 +494,13 @@
+         return self.map_refs[key]
+ 
+     def planning(self, pose, goal, map_ref, outcome, reason, stg=None, rollout_rc=None, duration_s=None, final_stg=False,
+-                 stg_selection=None):
++                 stg_selection=None, trigger='unspecified', wait_id=None):
+         if not self.trial_id:
+             return
+         self.attempt += 1
++        self.planning_by_trigger[trigger] = self.planning_by_trigger.get(trigger, 0) + 1
+         self.writer.line(self.relative('planning.jsonl'), dict(**self.stamp(),
++            trigger=trigger, wait_id=wait_id,
+             attempt_id=self.attempt, start_xy=pose, goal_xy=goal, map_ref=map_ref,
+             outcome=outcome, reason=reason, selected_stg=stg, rollout_rc=rollout_rc,
+             duration_s=duration_s, final_stg=final_stg, stg_selection=stg_selection))
+@@ -385,6 +542,10 @@
+             position_tolerance_checked=False, completion_basis='single_final_approach_cycle_completed',
+             planning_attempts=self.attempt, stg_count=self.stg_count,
+             obstacle_checks_failed=self.obstacles, pose_samples=self.pose_samples,
++            obstacle_checks_failed_by_layer=dict(self.failed_by_layer),
++            obstacle_waits=self.obstacle_waits, planning_by_trigger=dict(self.planning_by_trigger),
++            obstacle_log_error=self.passage_log_error,
++            obstacle_replans=self.planning_by_trigger.get('obstacle_persisted', 0),
+             sampled_path_length_m=self.path_length, recording_complete=not bool(self.writer.error))
+         relative = self.relative('result.json')
+         self.results[relative] = result
+--- a/RealWorldG1/tools/g1_navigation_node.py
++++ b/RealWorldG1/tools/g1_navigation_node.py
+@@ -24,7 +24,7 @@
+ from g1_final_approach import PosNav, FineApproachConfig, fine_metrics
+ from g1_navigation_core import result_reason, reason_message
+ from stg_error_recorder import STGErrorRecorder, STGErrorLog
+-from experiment_recorder import TrialRecorder, ExperimentSTGRecorder
++from experiment_recorder import TrialRecorder, ExperimentSTGRecorder, PassageLog
+ from posnav_fmm.planner import plan_snapshot
+ from posnav_fmm.errors import PlanningRetry
+ from posnav_fmm.errors import StartInObstacle
+@@ -110,6 +110,7 @@
+             legacy_omega=self.navigation_options['coarse_omega'],no_turn_out=self.navigation_options['no_turn_out'])
+         self.runtime_sources=source_identity(Path(__file__).resolve().parent)
+         self.task_map_identity=None
++        self.passage_log = None
+         self.experiment = None
+         if experiment_dir is not None:
+             parameters = {key: getattr(self.control, key) for cls in (Navigation, PosNav)
+@@ -121,6 +122,8 @@
+                 walk_guard_config=vars(self.control.walk_guard.config) if walk_guard else None,
+                 runtime_parameters=self.runtime_parameters()))
+             self.control.recorder = ExperimentSTGRecorder(self.experiment)
++        self.get_logger().info('[OBSTACLE] trace ready mode=%s topic=%s recording=%s' %
++                               (obstacle_mode, map_topic, experiment_dir or 'off'))
+         self.goal = None
+         self.goal_pose = None
+         self.pose_source_stamp = None
+@@ -208,6 +211,22 @@
+ 
+     def flush_recordings(self):
+         # Called only after command publication, including immediate stop paths.
++        trace = getattr(self, 'passage_log', None)
++        if trace is not None:
++            try:
++                trace.flush(self)
++            except Exception as exc:
++                # A diagnostic failure must not skip the original writer check,
++                # stop handling, Action completion or status publication.
++                self.passage_log = None
++                if self.experiment:
++                    self.experiment.passage_log_error = str(exc)
++                try:
++                    self.get_logger().warning('Obstacle logging unavailable for this goal: '+str(exc))
++                except Exception:
++                    pass
++            if not self.control.active:
++                self.passage_log = None
+         while self.control.walk_turn_events:
+             data=self.control.walk_turn_events.popleft()
+             if self.experiment:self.experiment.event('walk_turn',**data)
+@@ -428,7 +447,10 @@
+             if getattr(self,'stop_free',None) is not None:
+                 owner=self
+                 def _stop_clear(a,b,_o=owner):
+-                    return line_is_collision_free(_o.cell(a), _o.cell(b), _o.stop_free)
++                    clear = line_is_collision_free(_o.cell(a), _o.cell(b), _o.stop_free)
++                    if not clear and getattr(_o, 'passage_log', None) is not None:
++                        _o.passage_log.failed(_o.control.state, 'stop', a, b)
++                    return clear
+                 self.control.stop_clear=_stop_clear
+             self.refresh_control_pose()
+             if self.experiment:
+@@ -517,10 +539,9 @@
+         if distance > limit:
+             end = start + (end-start)*(limit/distance)
+         clear = line_is_collision_free(self.cell(start), self.cell(end), self.free)
+-        if not clear and self.experiment:
+-            self.experiment.obstacles += 1
+-            self.experiment.event('passage_blocked', start_xy=start, checked_end_xy=end,
+-                                  limit_m=limit if math.isfinite(limit) else None, map_ref=self.snapshot())
++        if not clear and getattr(self, 'passage_log', None) is not None:
++            self.passage_log.failed(self.control.state, 'planning', start, end,
++                                    limit if math.isfinite(limit) else None)
+         return clear
+ 
+     def plan(self, pose, goal):
+@@ -532,9 +553,11 @@
+         marker.action = Marker.DELETE
+         map_ref = self.snapshot()
+         planning_started = time.monotonic()
++        trace = getattr(self, 'passage_log', None)
++        context = trace.start_plan() if trace is not None else {}
+         if self.experiment:
+             self.experiment.event('planning_started', attempt_id=self.experiment.attempt+1,
+-                                  start_xy=pose, goal_xy=goal, map_ref=map_ref)
++                                  start_xy=pose, goal_xy=goal, map_ref=map_ref, **context)
+         try:
+             plan = plan_snapshot(self.occupancy, self.origin, self.resolution, pose, goal,
+                 # T1 终点用 stop 膨胀
+@@ -551,10 +574,12 @@
+                     self.stop_free[tuple(int(v) for v in self.cell(pose))]),
+                 **planning_options(self.navigation_options))
+         except Exception as exc:
+-            if self.experiment:
+-                self.experiment.planning(pose, goal, map_ref,
+-                    'retry' if isinstance(exc, PlanningRetry) else 'error', str(exc),
+-                    duration_s=time.monotonic()-planning_started)
++            outcome = 'retry' if isinstance(exc, PlanningRetry) else 'error'
++            if trace is not None:
++                trace.planned(context, outcome)
++            if self.experiment:
++                self.experiment.planning(pose, goal, map_ref, outcome, str(exc),
++                    duration_s=time.monotonic()-planning_started, **context)
+             if isinstance(exc, PlanningRetry):
+                 self.stg_display.publish(marker)
+             raise
+@@ -571,13 +596,15 @@
+                 task_map_sha256=self.task_map_identity['sha256'] if self.task_map_identity else None,
+                 pose_source_stamp_ns=getattr(self.control,'pose_source_stamp_ns',None),
+                 planned_monotonic=planning_started)
+-        if self.experiment:
+-            self.experiment.planning(pose, goal, map_ref,
+-                'selected' if plan.stg_xy is not None else 'no_stg', plan.reason,
++        outcome = 'selected' if plan.stg_xy is not None else 'no_stg'
++        if trace is not None:
++            trace.planned(context, outcome, plan.stg_xy)
++        if self.experiment:
++            self.experiment.planning(pose, goal, map_ref, outcome, plan.reason,
+                 stg=plan.stg_xy, rollout_rc=plan.rollout_rc,
+                 final_stg=getattr(plan, 'final_stg', False),
+                 stg_selection=self.last_stg_selection,
+-                duration_s=time.monotonic()-planning_started)
++                duration_s=time.monotonic()-planning_started, **context)
+         if plan.stg_xy is not None:
+             marker.action = Marker.ADD
+             marker.type = Marker.SPHERE
+@@ -621,6 +648,7 @@
+             raise ValueError(problem)
+         self.require_start_free()
+         self.control.start(goal_pose, time.monotonic())
++        self.passage_log = PassageLog()
+         self.last_stg_selection = None
+         self.record_post_fine()  # Mark a previous 3s observation unavailable on a new task.
+         self.goal_pose = tuple(goal_pose)
+--- a/g1_cli_r3/g1_619_config.json
++++ b/g1_cli_r3/g1_619_config.json
+@@ -641,7 +641,7 @@
+           "mode": "lf"
+         },
+         "repo:tools/experiment_recorder.py": {
+-          "sha256": "b732027c86d76d435701cbc21d431c117edee8af111489b6b6c9b7d758a1c8b6",
++          "sha256": "e516ed372a1ccbc5c8bd22aac303ab05c39b2464f39445fe80a2711a5bc1ea48",
+           "mode": "lf"
+         },
+         "repo:tools/extract_bag_clouds.py": {
+@@ -681,7 +681,7 @@
+           "mode": "lf"
+         },
+         "repo:tools/g1_navigation_node.py": {
+-          "sha256": "7564fd8635a31a1a17881061c0bf34908a21fd1790ae00803e75472fbb8189bd",
++          "sha256": "2ec5e12512fd356322b2090e7263d329efa59e7c302fc2a3914ed7e2d3fd6dd4",
+           "mode": "lf"
+         },
+         "repo:tools/g1_navigation_options.py": {
+--- a/g1_cli_r3/test_r3.py
++++ b/g1_cli_r3/test_r3.py
+@@ -34,7 +34,8 @@
+         self.assertEqual(set(changed), {
+             'map:bev_occupancy.npz', 'repo:tools/g1_final_approach.py',
+             'repo:tools/g1_motion_policy.py', 'repo:tools/g1_navigation_core.py',
+-            'repo:tools/g1_navigation_options.py'})
++            'repo:tools/g1_navigation_options.py',
++            'repo:tools/experiment_recorder.py', 'repo:tools/g1_navigation_node.py'})
+         self.assertIn('--walk-lateral',g1_619.launch_args(clear))
+         self.assertIn('--walk-turn',g1_619.launch_args(clear))
+         self.assertIn('619_go2base_goalclear_20261210',clear['map_dir'])
